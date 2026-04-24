@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureWave — DDoS Defense Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Animated background -->
+<div class="bg-grid"></div>
+<canvas class="bg-particles" id="particles"></canvas>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><svg viewBox="0 0 40 40" fill="none"><polygon points="20,2 38,12 38,28 20,38 2,28 2,12" fill="none" stroke="url(#sg)" stroke-width="2"/><polygon points="20,8 32,15 32,25 20,32 8,25 8,15" fill="url(#sg2)" opacity="0.15"/><circle cx="20" cy="20" r="5" fill="url(#sg)"/><defs><linearGradient id="sg" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient><linearGradient id="sg2" x1="0" y1="0" x2="40" y2="40"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs></svg></div>
+    <span class="logo-text">SecureWave</span>
+  </div>
+  <ul class="nav-links">
+    <li class="nav-item active" data-panel="dashboard"><span class="nav-icon">⬡</span><span>Dashboard</span></li>
+    <li class="nav-item" data-panel="threats"><span class="nav-icon">⚡</span><span>Threat Map</span></li>
+    <li class="nav-item" data-panel="analytics"><span class="nav-icon">◈</span><span>Analytics</span></li>
+    <li class="nav-item" data-panel="incidents"><span class="nav-icon">⊡</span><span>Incidents</span></li>
+    <li class="nav-item" data-panel="settings"><span class="nav-icon">⚙</span><span>Settings</span></li>
+  </ul>
+  <div class="sidebar-status">
+    <div class="status-indicator"><div class="pulse-dot green"></div><span>Shield Active</span></div>
+    <div class="status-version">v2.4.1</div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="live-badge"><div class="pulse-dot red"></div>LIVE</div>
+      <span class="topbar-time" id="topbarTime"></span>
+    </div>
+    <div class="topbar-right">
+      <button class="notif-btn" id="notifBtn">
+        <span class="notif-icon">🔔</span>
+        <span class="notif-badge" id="notifCount">3</span>
+      </button>
+      <button class="action-btn mitigate-btn" id="mitigateBtn">⚡ Mitigate All</button>
+      <div class="user-avatar">A</div>
+    </div>
+  </header>
+
+  <!-- Notification Panel -->
+  <div class="notif-panel glass" id="notifPanel" style="display:none">
+    <div class="notif-header"><h3>Alerts</h3><button onclick="document.getElementById('notifPanel').style.display='none'">✕</button></div>
+    <div id="notifList"></div>
+  </div>
+
+  <!-- DASHBOARD PANEL -->
+  <div class="panel active" id="panel-dashboard">
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card glass" id="kpi-rps">
+        <div class="kpi-icon cyan">⬡</div>
+        <div class="kpi-body"><div class="kpi-value" id="kv-rps">142K</div><div class="kpi-label">Requests/sec</div></div>
+        <div class="kpi-trend up" id="kt-rps">↑ 12%</div>
+        <div class="kpi-spark"><canvas id="spark-rps" width="80" height="30"></canvas></div>
+      </div>
+      <div class="kpi-card glass" id="kpi-blocked">
+        <div class="kpi-icon red">⊘</div>
+        <div class="kpi-body"><div class="kpi-value" id="kv-blocked">38K</div><div class="kpi-label">Blocked/sec</div></div>
+        <div class="kpi-trend down" id="kt-blocked">↓ 3%</div>
+        <div class="kpi-spark"><canvas id="spark-blocked" width="80" height="30"></canvas></div>
+      </div>
+      <div class="kpi-card glass" id="kpi-threats">
+        <div class="kpi-icon orange">⚠</div>
+        <div class="kpi-body"><div class="kpi-value" id="kv-threats">7</div><div class="kpi-label">Active Threats</div></div>
+        <div class="kpi-trend up" id="kt-threats">↑ 2 new</div>
+        <div class="kpi-spark"><canvas id="spark-threats" width="80" height="30"></canvas></div>
+      </div>
+      <div class="kpi-card glass" id="kpi-latency">
+        <div class="kpi-icon purple">◎</div>
+        <div class="kpi-body"><div class="kpi-value" id="kv-latency">1.2ms</div><div class="kpi-label">Avg Latency</div></div>
+        <div class="kpi-trend up" id="kt-latency">↑ Stable</div>
+        <div class="kpi-spark"><canvas id="spark-latency" width="80" height="30"></canvas></div>
+      </div>
+      <div class="kpi-card glass">
+        <div class="kpi-icon green">✓</div>
+        <div class="kpi-body"><div class="kpi-value" id="kv-uptime">99.98%</div><div class="kpi-label">Uptime</div></div>
+        <div class="kpi-trend up">↑ 30d avg</div>
+        <div class="kpi-spark"><canvas id="spark-uptime" width="80" height="30"></canvas></div>
+      </div>
+      <div class="kpi-card glass">
+        <div class="kpi-icon cyan">⊞</div>
+        <div class="kpi-body"><div class="kpi-value" id="kv-ips">2.4K</div><div class="kpi-label">IPs Blocked</div></div>
+        <div class="kpi-trend up">↑ Today</div>
+        <div class="kpi-spark"><canvas id="spark-ips" width="80" height="30"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Map + Alerts Row -->
+    <div class="row-2col">
+      <div class="card glass map-card">
+        <div class="card-header"><span class="card-title">Live Threat Intelligence Map</span><span class="live-tag">● LIVE</span></div>
+        <canvas id="threatMap" width="700" height="340"></canvas>
+        <div class="map-legend">
+          <span><span class="dot red"></span>Attack Source</span>
+          <span><span class="dot cyan"></span>Your Server</span>
+          <span><span class="dot orange"></span>Mitigated</span>
+        </div>
+      </div>
+      <div class="card glass alerts-card">
+        <div class="card-header"><span class="card-title">Live Alert Feed</span><span class="clear-btn" id="clearAlerts">Clear</span></div>
+        <div class="alert-feed" id="alertFeed"></div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row-3col">
+      <div class="card glass">
+        <div class="card-header"><span class="card-title">Requests / sec</span><select class="chart-select" id="rpsWindow"><option>60s</option><option>5m</option><option>1h</option></select></div>
+        <canvas id="chartRPS" width="320" height="160"></canvas>
+      </div>
+      <div class="card glass">
+        <div class="card-header"><span class="card-title">Traffic Breakdown</span></div>
+        <canvas id="chartTraffic" width="320" height="160"></canvas>
+        <div class="donut-legend"><span><span class="dot green"></span>Allowed <b id="pct-allowed">73%</b></span><span><span class="dot red"></span>Blocked <b id="pct-blocked">27%</b></span></div>
+      </div>
+      <div class="card glass">
+        <div class="card-header"><span class="card-title">CPU &amp; Memory</span></div>
+        <canvas id="chartCPU" width="320" height="160"></canvas>
+        <div class="donut-legend"><span><span class="dot cyan"></span>CPU <b id="pct-cpu">34%</b></span><span><span class="dot purple"></span>Mem <b id="pct-mem">61%</b></span></div>
+      </div>
+    </div>
+
+    <!-- Incident Table -->
+    <div class="card glass">
+      <div class="card-header"><span class="card-title">Incident Log</span><button class="action-btn sm" id="exportBtn">⬇ Export</button></div>
+      <div class="table-wrap">
+        <table class="incident-table" id="incidentTable">
+          <thead><tr><th>Time</th><th>Type</th><th>Source</th><th>Volume</th><th>Confidence</th><th>Action</th><th>Status</th></tr></thead>
+          <tbody id="incidentBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- THREAT MAP PANEL -->
+  <div class="panel" id="panel-threats">
+    <div class="tm-stat-bar">
+      <div class="tm-stat"><span class="tm-dot red"></span><span id="tm-syn">SYN Flood</span><b id="tm-syn-val">0</b></div>
+      <div class="tm-stat"><span class="tm-dot orange"></span><span>UDP Flood</span><b id="tm-udp-val">0</b></div>
+      <div class="tm-stat"><span class="tm-dot yellow"></span><span>HTTP Flood</span><b id="tm-http-val">0</b></div>
+      <div class="tm-stat"><span class="tm-dot blue"></span><span>DNS Amp</span><b id="tm-dns-val">0</b></div>
+      <div class="tm-stat"><span class="tm-dot green"></span><span>Mitigated</span><b id="tm-mit-val">0</b></div>
+      <div class="tm-stat-right"><span class="live-tag">● LIVE THREAT FEED</span></div>
+    </div>
+    <div class="card glass tm-main-card">
+      <canvas id="threatMapFull" width="1400" height="580"></canvas>
+    </div>
+    <div class="tm-bottom-bar" id="tmBottomBar"></div>
+  </div>
+
+  <!-- ANALYTICS PANEL -->
+  <div class="panel" id="panel-analytics">
+    <div class="kpi-grid">
+      <div class="card glass stat-big"><div class="stat-num" id="an-total">0</div><div class="stat-lbl">Total Requests Today</div></div>
+      <div class="card glass stat-big"><div class="stat-num red" id="an-attacks">0</div><div class="stat-lbl">Attack Events</div></div>
+      <div class="card glass stat-big"><div class="stat-num green" id="an-mitigated">0</div><div class="stat-lbl">Mitigated</div></div>
+      <div class="card glass stat-big"><div class="stat-num orange" id="an-false">0</div><div class="stat-lbl">False Positives</div></div>
+    </div>
+    <div class="row-2col">
+      <div class="card glass"><div class="card-header"><span class="card-title">Attack Type Distribution</span></div><canvas id="chartAttackType" width="500" height="280"></canvas></div>
+      <div class="card glass"><div class="card-header"><span class="card-title">Top Attack Sources</span></div><div class="source-list" id="sourceList"></div></div>
+    </div>
+    <div class="card glass"><div class="card-header"><span class="card-title">24-Hour Traffic Timeline</span></div><canvas id="chartTimeline" width="1100" height="200"></canvas></div>
+  </div>
+
+  <!-- INCIDENTS PANEL -->
+  <div class="panel" id="panel-incidents">
+    <div class="card glass">
+      <div class="card-header"><span class="card-title">All Incidents</span><div class="filters"><select class="chart-select" id="filterType"><option value="">All Types</option><option>SYN Flood</option><option>UDP Flood</option><option>HTTP Flood</option><option>Slowloris</option></select><select class="chart-select" id="filterSeverity"><option value="">All Severity</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></div></div>
+      <div class="table-wrap">
+        <table class="incident-table" id="incidentTableFull">
+          <thead><tr><th>Time</th><th>Type</th><th>Source</th><th>Volume</th><th>Severity</th><th>Confidence</th><th>Duration</th><th>Action</th><th>Status</th></tr></thead>
+          <tbody id="incidentBodyFull"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PANEL -->
+  <div class="panel" id="panel-settings">
+    <div class="row-2col">
+      <div>
+        <div class="card glass settings-card">
+          <div class="card-header"><span class="card-title">Detection Thresholds</span></div>
+          <div class="settings-group">
+            <div class="setting-row"><label>RPS Alert Threshold</label><div class="slider-wrap"><input type="range" min="10000" max="500000" value="100000" id="sl-rps" class="slider"><span class="slider-val" id="sv-rps">100K rps</span></div></div>
+            <div class="setting-row"><label>SYN Rate Threshold</label><div class="slider-wrap"><input type="range" min="1000" max="200000" value="50000" id="sl-syn" class="slider"><span class="slider-val" id="sv-syn">50K pps</span></div></div>
+            <div class="setting-row"><label>ML Sensitivity</label><div class="slider-wrap"><input type="range" min="0" max="100" value="75" id="sl-ml" class="slider"><span class="slider-val" id="sv-ml">0.75</span></div></div>
+            <div class="setting-row"><label>Geo-block Risk Score</label><div class="slider-wrap"><input type="range" min="0" max="100" value="60" id="sl-geo" class="slider"><span class="slider-val" id="sv-geo">0.60</span></div></div>
+            <div class="setting-row"><label>Auto-Mitigation Delay</label><div class="slider-wrap"><input type="range" min="0" max="10" value="2" id="sl-delay" class="slider"><span class="slider-val" id="sv-delay">2s</span></div></div>
+          </div>
+        </div>
+        <div class="card glass settings-card">
+          <div class="card-header"><span class="card-title">Mitigation Rules</span><button class="action-btn sm" id="addRuleBtn">+ Add Rule</button></div>
+          <div id="rulesList"></div>
+        </div>
+        <div class="card glass settings-card">
+          <div class="card-header"><span class="card-title">SLP / IoT Configuration</span></div>
+          <div class="settings-group">
+            <div class="setting-row"><label>Max Devices</label><input type="number" value="1000" class="text-input"></div>
+            <div class="setting-row"><label>Token TTL (seconds)</label><input type="number" value="3600" class="text-input"></div>
+            <div class="setting-row"><label>Require Encryption</label><label class="toggle-switch"><input type="checkbox" checked id="tog-enc"><span class="toggle-slider"></span></label></div>
+            <div class="setting-row"><label>Allow Fallback Auth</label><label class="toggle-switch"><input type="checkbox" id="tog-fallback"><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card glass settings-card">
+          <div class="card-header"><span class="card-title">IP Allowlist / Blocklist</span><button class="action-btn sm" id="addIpBtn">+ Add IP</button></div>
+          <div id="ipList"></div>
+        </div>
+        <div class="card glass settings-card">
+          <div class="card-header"><span class="card-title">Alert Channels</span></div>
+          <div class="alert-channels" id="alertChannels"></div>
+        </div>
+        <div class="card glass settings-card">
+          <div class="card-header"><span class="card-title">ML Model Status</span></div>
+          <div class="settings-group">
+            <div class="setting-row"><label>Isolation Forest</label><span class="badge green">Active</span></div>
+            <div class="setting-row"><label>LSTM Temporal</label><span class="badge green">Active</span></div>
+            <div class="setting-row"><label>Last Retrain</label><span class="muted">15 min ago</span></div>
+            <div class="setting-row"><label>Detection Rate</label><span class="badge cyan">99.6%</span></div>
+            <button class="action-btn" style="margin-top:12px;width:100%" id="retrainBtn">⟳ Force Retrain</button>
+          </div>
+        </div>
+        <div class="save-row"><button class="action-btn primary" id="saveBtn">✓ Save All Settings</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
